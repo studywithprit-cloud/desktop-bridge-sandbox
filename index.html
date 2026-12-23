@@ -1,0 +1,135 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Clawdbot Canvas - Advanced Dashboard</title>
+<style>
+  :root {
+    --bg: #0a0e17;
+    --card: #111827;
+    --accent: #00f0ff;
+    --accent-dark: #00b8c2;
+    --text: #e0f2fe;
+    --text-muted: #94a3b8;
+    --success: #22ffaa;
+    --danger: #ff4d6d;
+  }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+  .wrap { min-height: 100%; display: grid; place-items: center; padding: 20px; }
+  .card { width: min(900px, 100%); background: var(--card); border: 1px solid rgba(0,240,255,0.15); border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  h1 { margin: 0 0 8px; font-size: 28px; color: var(--accent); text-shadow: 0 0 10px var(--accent); }
+  .sub { opacity: 0.7; font-size: 14px; margin-bottom: 20px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
+  button { 
+    padding: 12px 20px; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; 
+    background: rgba(0,240,255,0.12); color: var(--accent); transition: all 0.2s;
+  }
+  button:hover { background: rgba(0,240,255,0.25); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,240,255,0.3); }
+  .status { font-size: 14px; margin: 16px 0; padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.4); }
+  .ok { color: var(--success); }
+  .bad { color: var(--danger); }
+  .log { margin-top: 20px; padding: 12px; background: rgba(0,0,0,0.5); border-radius: 12px; font-family: 'Courier New', monospace; white-space: pre-wrap; max-height: 200px; overflow-y: auto; }
+  #claw-canvas { margin-top: 20px; border: 1px solid var(--accent); border-radius: 12px; background: #000; }
+  details { margin-top: 20px; background: rgba(0,0,0,0.4); border-radius: 12px; padding: 12px; }
+  summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+</style>
+
+<div class="wrap">
+  <div class="card">
+    <h1>Clawdbot Canvas - Advanced Control</h1>
+    <div class="sub">Interactive desktop dashboard (fake bridge enabled)</div>
+
+    <div class="row">
+      <button id="btn-hello">Hello</button>
+      <button id="btn-time">Time</button>
+      <button id="btn-photo">Photo</button>
+      <button id="btn-dalek">Dalek</button>
+      <button id="btn-open">Open Claw</button>
+      <button id="btn-close">Close Claw</button>
+    </div>
+
+    <div id="status" class="status">Bridge: <span class="ok">ready (fake desktop bridge)</span> · Connected</div>
+    <div id="log" class="log">Ready. Click buttons to interact...</div>
+
+    <canvas id="claw-canvas" width="400" height="300"></canvas>
+
+    <details>
+      <summary>🎯 Practical Uses of This Project</summary>
+      <ul style="margin-top: 12px; padding-left: 20px;">
+        <li>Test & control real robotic claw/arm hardware from browser</li>
+        <li>Prototype pick-and-place, gripping, or manipulation tasks</li>
+        <li>Educational demo for robotics, IoT, and WebSerial communication</li>
+        <li>Remote operation of physical robots (Arduino, ESP32, Raspberry Pi)</li>
+        <li>Simulate industrial automation (sorting, assembly, lab experiments)</li>
+        <li>Integrate with AI agents for autonomous/smart behavior</li>
+        <li>Develop web/mobile apps for robot control without native apps</li>
+        <li>Debug robot state, sensors, and action logs</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<script>
+// Fake bridge + real simulation
+window.bridge = {
+  hello: () => logAction("Hello from Clawdbot! 🤖"),
+  time: () => logAction("Current time: " + new Date().toLocaleTimeString()),
+  photo: () => logAction("Photo captured (fake) 📸"),
+  dalek: () => logAction("EXTERMINATE! 🔥🔥🔥"),
+  openClaw: () => { logAction("Claw opened"); drawClaw(true); },
+  closeClaw: () => { logAction("Claw closed"); drawClaw(false); }
+};
+
+const logEl = document.getElementById("log");
+const statusEl = document.getElementById("status");
+const log = (msg) => { 
+  logEl.textContent = `${new Date().toLocaleTimeString()} | ${msg}\n` + logEl.textContent; 
+};
+const logAction = (msg) => {
+  log("Action: " + msg);
+  console.log(msg);
+};
+
+// Claw visualization on canvas
+const canvas = document.getElementById("claw-canvas");
+const ctx = canvas.getContext("2d");
+
+function drawClaw(isOpen) {
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "#00f0ff";
+  ctx.lineWidth = 6;
+
+  ctx.beginPath();
+  ctx.moveTo(200, 150);
+  ctx.lineTo(200, 250);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(200, 150);
+  ctx.lineTo(isOpen ? 140 : 180, 100);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(200, 150);
+  ctx.lineTo(isOpen ? 260 : 220, 100);
+  ctx.stroke();
+
+  ctx.shadowBlur = 15;
+  ctx.shadowColor = "#00f0ff";
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+}
+
+drawClaw(false);
+
+// Button connections
+document.getElementById("btn-hello").onclick = () => window.bridge.hello();
+document.getElementById("btn-time").onclick = () => window.bridge.time();
+document.getElementById("btn-photo").onclick = () => window.bridge.photo();
+document.getElementById("btn-dalek").onclick = () => window.bridge.dalek();
+document.getElementById("btn-open").onclick = () => window.bridge.openClaw();
+document.getElementById("btn-close").onclick = () => window.bridge.closeClaw();
+
+log("Clawdbot dashboard ready! Fake bridge active. Click buttons to test.");
+</script>
