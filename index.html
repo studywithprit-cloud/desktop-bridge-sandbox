@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Clawdbot Canvas - Advanced Dashboard</title>
+<title>Gripper simulator</title>
 <style>
   :root {
     --bg: #0a0e17;
@@ -31,105 +31,33 @@
   #claw-canvas { margin-top: 20px; border: 1px solid var(--accent); border-radius: 12px; background: #000; }
   details { margin-top: 20px; background: rgba(0,0,0,0.4); border-radius: 12px; padding: 12px; }
   summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  * {box-sizing:border-box;}
+  canvas {max-width:100%;height:auto;}
+  .log {white-space:pre-wrap; overflow:auto; max-height:9rem;}
+  button:disabled {opacity:.48;cursor:default;}
 </style>
 
 <div class="wrap">
   <div class="card">
-    <h1>Clawdbot Canvas - Advanced Control</h1>
+    <h1>Gripper simulator</h1>
     <div class="sub">Interactive desktop dashboard (fake bridge enabled)</div>
 
     <div class="row">
-      <button id="btn-hello">Hello</button>
-      <button id="btn-time">Time</button>
-      <button id="btn-photo">Photo</button>
-      <button id="btn-dalek">Dalek</button>
+      <button id="btn-toggle">Disconnect</button>
+      <button id="btn-reset">Reset</button>
       <button id="btn-open">Open Claw</button>
       <button id="btn-close">Close Claw</button>
     </div>
 
-    <div id="status" class="status">Bridge: <span class="ok">ready (fake desktop bridge)</span> · Connected</div>
+    <div id="status" class="status" role="status"></div>
     <div id="log" class="log">Ready. Click buttons to interact...</div>
 
     <canvas id="claw-canvas" width="400" height="300"></canvas>
 
-    <details>
-      <summary>🎯 Practical Uses of This Project</summary>
-      <ul style="margin-top: 12px; padding-left: 20px;">
-        <li>Test & control real robotic claw/arm hardware from browser</li>
-        <li>Prototype pick-and-place, gripping, or manipulation tasks</li>
-        <li>Educational demo for robotics, IoT, and WebSerial communication</li>
-        <li>Remote operation of physical robots (Arduino, ESP32, Raspberry Pi)</li>
-        <li>Simulate industrial automation (sorting, assembly, lab experiments)</li>
-        <li>Integrate with AI agents for autonomous/smart behavior</li>
-        <li>Develop web/mobile apps for robot control without native apps</li>
-        <li>Debug robot state, sensors, and action logs</li>
-      </ul>
+    <details><summary>How to test</summary>
+      <p>Open and close the simulated gripper. Disconnect to test disabled controls. Reset returns to a closed gripper. Only the last 20 events appear.</p>
     </details>
   </div>
 </div>
-
-<script>
-// Fake bridge + real simulation
-window.bridge = {
-  hello: () => logAction("Hello from Clawdbot! 🤖"),
-  time: () => logAction("Current time: " + new Date().toLocaleTimeString()),
-  photo: () => logAction("Photo captured (fake) 📸"),
-  dalek: () => logAction("EXTERMINATE! 🔥🔥🔥"),
-  openClaw: () => { logAction("Claw opened"); drawClaw(true); },
-  closeClaw: () => { logAction("Claw closed"); drawClaw(false); }
-};
-
-const logEl = document.getElementById("log");
-const statusEl = document.getElementById("status");
-const log = (msg) => { 
-  logEl.textContent = `${new Date().toLocaleTimeString()} | ${msg}\n` + logEl.textContent; 
-};
-const logAction = (msg) => {
-  log("Action: " + msg);
-  console.log(msg);
-};
-
-// Claw visualization on canvas
-const canvas = document.getElementById("claw-canvas");
-const ctx = canvas.getContext("2d");
-
-function drawClaw(isOpen) {
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.strokeStyle = "#00f0ff";
-  ctx.lineWidth = 6;
-
-  ctx.beginPath();
-  ctx.moveTo(200, 150);
-  ctx.lineTo(200, 250);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(200, 150);
-  ctx.lineTo(isOpen ? 140 : 180, 100);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(200, 150);
-  ctx.lineTo(isOpen ? 260 : 220, 100);
-  ctx.stroke();
-
-  ctx.shadowBlur = 15;
-  ctx.shadowColor = "#00f0ff";
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-}
-
-drawClaw(false);
-
-// Button connections
-document.getElementById("btn-hello").onclick = () => window.bridge.hello();
-document.getElementById("btn-time").onclick = () => window.bridge.time();
-document.getElementById("btn-photo").onclick = () => window.bridge.photo();
-document.getElementById("btn-dalek").onclick = () => window.bridge.dalek();
-document.getElementById("btn-open").onclick = () => window.bridge.openClaw();
-document.getElementById("btn-close").onclick = () => window.bridge.closeClaw();
-
-log("Clawdbot dashboard ready! Fake bridge active. Click buttons to test.");
-</script>
+<script src="fake-bridge.js"></script>
+</body></html>
